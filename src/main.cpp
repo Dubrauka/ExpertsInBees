@@ -5,11 +5,10 @@ const char *ssid = "BOW 5102";
 const char *password = "2}100jE9";
 
 int HTTP_PORT = 5000;
-String HTTP_METHOD = "GET";
-char HOST_NAME[] = "192.168.137.1";
+String HTTP_METHOD = "PUT";
+char HOST_NAME[] = "*IP_ADDRESS*";
 String PATH_NAME = "/api/hives";
-
-
+String jsonBody = "{\"hiveId\":1,\"status\":\"active\"}";
 
 
 
@@ -52,7 +51,11 @@ void sendServerRequest() {
     client.println(HTTP_METHOD + " " + PATH_NAME + " HTTP/1.1");
     client.println("Host: " + String(HOST_NAME));
     client.println("Connection: close");
-    client.println(); // end HTTP header
+    client.println("Content-Type: application/json");
+    client.print("Content-Length: ");
+    client.println(jsonBody.length());
+    client.println(); // end HTTP headers
+    client.print(jsonBody); // send the JSON body
 
     while (client.connected() || client.available()) {
       if (client.available()) {
