@@ -3,7 +3,7 @@
 #include <WiFiClientSecure.h>
 #include "secrets.h"
 
-String jsonBody2 = "{\"packet_id\":225, \"hive_node_id\":\"Hive-12\", \"measured_at\":\"2026-12-02 11:07:05\", \"received_at\":\"2026-12-02 11:07:05\", \"hub_id\":\"Gate-01\"}";
+String jsonBody = "{\"packet_id\":230, \"hive_node_id\":\"Hive-12\", \"measured_at\":\"2026-12-02 11:07:05\", \"received_at\":\"2026-12-02 11:07:05\", \"hub_id\":\"Gate-01\"}";
 
 void establishWiFiConnect() {
   Serial.println();
@@ -41,7 +41,7 @@ void sendServerRequest() {
   else {
     String outputAsString = "";
     Serial.println("DEBUG: Connection established.");
-    client.println(HTTP_METHOD + " " + PATH_NAME + " HTTP/1.1");
+    client.println(String(HTTP_METHOD) + " " + PATH_NAME + " HTTP/1.1");
     client.println("Host: " + String(HOST_NAME));
     client.println("Connection: close");
     client.println("Content-Type: application/json");
