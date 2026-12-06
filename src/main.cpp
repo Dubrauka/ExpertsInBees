@@ -1,16 +1,9 @@
 #include <Arduino.h>
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
-const char *ssid = "BOW 5102";
-const char *password = "2}100jE9";
+#include "secrets.h"
 
-int HTTP_PORT = 5000;
-String HTTP_METHOD = "PUT";
-char HOST_NAME[] = "*IP_ADDRESS*";
-String PATH_NAME = "/api/hives";
-String jsonBody = "{\"hiveId\":1,\"status\":\"active\"}";
-
-
+String jsonBody2 = "{\"packet_id\":225, \"hive_node_id\":\"Hive-12\", \"measured_at\":\"2026-12-02 11:07:05\", \"received_at\":\"2026-12-02 11:07:05\", \"hub_id\":\"Gate-01\"}";
 
 void establishWiFiConnect() {
   Serial.println();
