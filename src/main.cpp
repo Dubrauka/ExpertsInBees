@@ -3,7 +3,25 @@
 #include <WiFiClientSecure.h>
 #include "secrets-onrender.h"
 
-String jsonBody = "{\"packet_id\":230, \"hive_node_id\":\"Hive-12\", \"measured_at\":\"2026-12-02 11:07:05\", \"received_at\":\"2026-12-02 11:07:05\", \"hub_id\":\"Gate-01\"}";
+String jsonBody = R"json({
+  "packet_id": {{$timestamp}},
+  "hive_node_id": "Hive-01",
+  "hub_id": "Gate-01",
+  "measured_at": {{$timestamp}},
+  "readings": [
+    {"sensor_id": "temp", "value": 11.5, "status": "ok"},
+    {"sensor_id": "rh", "value": 11.0, "status": "ok"},
+    {"sensor_id": "co2", "value": 1111, "status": "ok"},
+    {"sensor_id": "weight", "value": 11.42, "status": "ok"},
+    {"sensor_id": "airflow", "value": 11.12, "status": "ok"},
+    {"sensor_id": "accel_x", "value": 11.002, "status": "ok"},
+    {"sensor_id": "accel_y", "value": -11.001, "status": "ok"},
+    {"sensor_id": "accel_z", "value": 11.003, "status": "ok"},
+    {"sensor_id": "battery", "value": 1.05, "status": "ok"},
+    {"sensor_id": "battery_pct", "value": 11.5, "status": "ok"},
+    {"sensor_id": "battery_drain", "value": 11.04, "status": "ok"}
+  ]
+})json";
 
 void establishWiFiConnect() {
   Serial.println();
