@@ -4,10 +4,10 @@
 #include "secrets-onrender.h"
 
 String jsonBody = R"json({
-  "packet_id": {{$timestamp}},
+  "packet_id": 1,
   "hive_node_id": "Hive-01",
   "hub_id": "Gate-01",
-  "measured_at": {{$timestamp}},
+  "measured_at": "2026-12-07T09:19:04Z",
   "readings": [
     {"sensor_id": "temp", "value": 11.5, "status": "ok"},
     {"sensor_id": "rh", "value": 11.0, "status": "ok"},
@@ -63,6 +63,7 @@ void sendServerRequest() {
     Serial.println("DEBUG: Connection established.");
     client.println(String(HTTP_METHOD) + " " + PATH_NAME + " HTTP/1.1");
     client.println("Host: " + String(HOST_NAME));
+    client.println("Authorization: Bearer " + String(ACCESS_TOKEN));
     client.println("Connection: close");
     client.println("Content-Type: application/json");
     client.print("Content-Length: ");
