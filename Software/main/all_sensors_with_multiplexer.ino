@@ -180,7 +180,7 @@ void loop(void){
   I2CMulti.selectPort(8);
 
   if (sensor.acceleration_read(accel_x, accel_y, accel_z) == 0)
-    Serial.printf("X%i : %f g, Y%i: %f g, Z%i: %f g \n",3,accel_x,3,accel_y,3,accel_z);
+    Serial.printf("X3 : %f g, Y3: %f g, Z3: %f g \n",accel_x,accel_y,accel_z);
   
   
 I2CMulti.selectPort(6);
