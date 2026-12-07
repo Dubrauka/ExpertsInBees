@@ -21,7 +21,7 @@ Adafruit_HX711 hx711(DATA_PIN, CLOCK_PIN);
 DFRobot_I2C_Multiplexer I2CMulti(&Wire, 0x70);
 DFRobot_PAV3000 AirSpeed;
 
-lis2dh12 sensor;
+lis2dh12 accelerometer;
 const uint8_t I2C_ADDRESS = 0x18;
 
 SensirionI2cScd4x SCD41;
@@ -63,22 +63,22 @@ void setup(void){
   for(uint8_t i=4;i<6;i++){
     I2CMulti.selectPort(i);
       // Setup the LIS2DH12 (I2C library, I2C address)
-    if (sensor.setup(Wire, I2C_ADDRESS) != 0) {
+    if (accelerometer.setup(Wire, I2C_ADDRESS) != 0) {
         Serial.println("Failed to setup LIS2DH12");
         return;
     }
   
   // Detect the device
-    if (!sensor.detect()) {
+    if (!accelerometer.detect()) {
         Serial.println("LIS2DH12 not detected");
         return;
     }
   
   // Configure sensor settings
-  sensor.range_set(LIS2DH12_RANGE_2G);
-  sensor.resolution_set(LIS2DH12_RESOLUTION_8BITS);
-  sensor.sampling_set(LIS2DH12_SAMPLING_100HZ);
-  sensor.axis_enabled_set(true, true, true);  // Enable X, Y, Z axes
+  accelerometer.range_set(LIS2DH12_RANGE_2G);
+  accelerometer.resolution_set(LIS2DH12_RESOLUTION_10BITS);
+  accelerometer.sampling_set(LIS2DH12_SAMPLING_1344HZ);
+  accelerometer.axis_enabled_set(true, true, true);  // Enable X, Y, Z axes
   
   Serial.println("LIS2DH12 initialized");
    delay(250);
@@ -142,22 +142,22 @@ void setup(void){
     }
     I2CMulti.selectPort(8);
       // Setup the LIS2DH12 (I2C library, I2C address)
-    if (sensor.setup(Wire, I2C_ADDRESS) != 0) {
+    if (accelerometer.setup(Wire, I2C_ADDRESS) != 0) {
         Serial.println("Failed to setup LIS2DH12");
         return;
     }
   
   // Detect the device
-    if (!sensor.detect()) {
+    if (!accelerometer.detect()) {
         Serial.println("LIS2DH12 not detected");
         return;
     }
   
   // Configure sensor settings
-  sensor.range_set(LIS2DH12_RANGE_2G);
-  sensor.resolution_set(LIS2DH12_RESOLUTION_8BITS);
-  sensor.sampling_set(LIS2DH12_SAMPLING_100HZ);
-  sensor.axis_enabled_set(true, true, true);  // Enable X, Y, Z axes
+  accelerometer.range_set(LIS2DH12_RANGE_2G);
+  accelerometer.resolution_set(LIS2DH12_RESOLUTION_8BITS);
+  accelerometer.sampling_set(LIS2DH12_SAMPLING_100HZ);
+  accelerometer.axis_enabled_set(true, true, true);  // Enable X, Y, Z axes
   
   Serial.println("LIS2DH12 initialized");
    delay(250);
@@ -173,13 +173,13 @@ void loop(void){
   for(uint8_t i=4;i<6;i++){
   I2CMulti.selectPort(i);
 
-  if (sensor.acceleration_read(accel_x, accel_y, accel_z) == 0) 
+  if (accelerometer.acceleration_read(accel_x, accel_y, accel_z) == 0) 
     Serial.printf("X%i : %f g, Y%i: %f g, Z%i: %f g \n",i-3,accel_x,i-3,accel_y,i-3,accel_z);
   
   }
   I2CMulti.selectPort(8);
 
-  if (sensor.acceleration_read(accel_x, accel_y, accel_z) == 0)
+  if (accelerometer.acceleration_read(accel_x, accel_y, accel_z) == 0)
     Serial.printf("X3 : %f g, Y3: %f g, Z3: %f g \n",accel_x,accel_y,accel_z);
   
   
