@@ -46,11 +46,13 @@ void establishWiFiConnect() {
 
 
 void sendServerRequest() {
-  NetworkClient client;
+  WiFiClientSecure client;
 
   while (WiFi.status() != WL_CONNECTED) {
     delay(500);
   }
+
+  client.setInsecure(); // Disable SSL certificate verification
 
   if (!client.connect(HOST_NAME, HTTP_PORT)) {
     Serial.println("DEBUG: Connection could not be established at this moment.");
