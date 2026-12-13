@@ -65,7 +65,8 @@ public:
   float frequency(int i)  {return i * _binwidth; }
 
 private:
-  int             _size;          // FFT size
+  int             _size_in;       // FFT size of input array
+  int             _size_out;      // FFT size of the output array
   int             _samplefreq;
   float           _binwidth;      // freq per bin
   float        *  _input;         // pointer to input buffer
