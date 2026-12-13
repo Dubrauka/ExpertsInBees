@@ -14,7 +14,7 @@ uint16_t sample_index = 0;
 
 // Create device object
 lis2dh12 sensor;
-ESP_fft FFT(FFT_N, FFT_SAMPLEFREQ, FFT_REAL, FFT_FORWARD, FFT_in, FFT_out);
+ESP_fft FFT(FFT_N, FFT_SAMPLEFREQ/2, FFT_SAMPLEFREQ, FFT_REAL, FFT_FORWARD, FFT_in, FFT_out);
 
 // I2C address (0x18 when SA0 is LOW, 0x19 when SA0 is HIGH)
 const uint8_t I2C_ADDRESS = 0x18;

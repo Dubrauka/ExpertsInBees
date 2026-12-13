@@ -38,7 +38,7 @@ ESP_fft::ESP_fft(int size_in, int size_out, int samplefreq,fft_type_t type, fft_
   _size_in(size_in), _size_out(size_out), _samplefreq(samplefreq), _type(type),_direction(direction),_input(input),_output(output)  {
 
   // Check if the size is a power of two
-  if ((siz_in & (size_in-1)) != 0)  // tests if size is a power of two
+  if ((size_in & (size_in-1)) != 0)  // tests if size is a power of two
     return ;
 
   _binwidth = (float)_samplefreq/(_size_in/2.0);
@@ -119,7 +119,7 @@ void ESP_fft::removeDC() {
   for (int k = 1 ; k < _size_in ; k++) {
     avg += _input[k];
   }
-  avg/= _size;
+  avg/= _size_in;
   for (int k = 1 ; k < _size_in; k++) {
     _input[k] -= avg;
   }
@@ -138,7 +138,7 @@ void ESP_fft::hammingWindow() {
     float ratio = (indexMinusOne / samplesMinusOne);
     float weighingFactor = 0.54 - (0.46 * cos(TWO_PI * ratio));
     _input[i] *= weighingFactor;
-    _input[_size - (i + 1)] *= weighingFactor;
+    _input[_size_in - (i + 1)] *= weighingFactor;
   }
 }
 
@@ -185,7 +185,7 @@ void ESP_fft::fft()
    */
 
 #if USE_SPLIT_RADIX
-  split_radix_fft(_input, _output, _size, 2, 2);
+  split_radix_fft(_input, _output, _size_out, 2, 2);
 #else
   fft_primitive(_input, _output, _size, 2, 2);
 #endif
@@ -208,7 +208,7 @@ void ESP_fft::ifft()
    *  n (int)
    *    The FFT size, should be a power of 2
    */
-  ifft_primitive(_input, _output, _size, 2, 2);
+  ifft_primitive(_input, _output, _size_out, 2, 2);
 }
 
 void ESP_fft::rfft()
@@ -271,7 +271,7 @@ void ESP_fft::irfft()
   int k;
   float *x = _input;
   float *y = _output;
-  int n = _size;
+  int n = _size_out;
   
   // Here we need to apply a pre-processing first
   float t = x[0];
