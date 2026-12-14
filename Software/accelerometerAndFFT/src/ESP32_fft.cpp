@@ -51,8 +51,7 @@ ESP_fft::ESP_fft(int size_in, int size_out, int samplefreq,fft_type_t type, fft_
   // start configuration
   _flags = 0;
 
-  // Allocate and precompute twiddle factors
-  // WARNING - SHOULD NOT BE CHANGED!!!
+  // Allocate and precompute twiddle factors - should be 2 for each output frequency
   _twiddle_factors = (float *)malloc((2 * _size_out) * sizeof(float));
 
   // Allocate input buffer
@@ -193,7 +192,7 @@ void ESP_fft::fft()
    */
 
 #if USE_SPLIT_RADIX
-  split_radix_fft(_input, _output, _size_out, 2, 2);
+  split_radix_fft(_input, _output, _size_in, 2, 2);
 #else
   fft_primitive(_input, _output, _size, 2, 2);
 #endif
@@ -224,7 +223,7 @@ void ESP_fft::rfft()
 
   float *x = _input;
   float *y = _output;
-  int n = _size_out;
+  int n = _size_in;
   
 // This code uses the two-for-the-price-of-one strategy
 #if USE_SPLIT_RADIX
