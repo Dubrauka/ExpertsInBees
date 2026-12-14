@@ -51,7 +51,7 @@ uint32_t hx711::read_raw_data(HX711_GAIN gain = HX711_GAIN_128) {
         digitalWrite(_clk, LOW); // set the clock to low
         delayMicroseconds(1); // leave it low for 1 microsecond
     }
-    reading ^= 0x8000;
+    reading ^= 0x800000;
     return reading; // return the reading
 }
 
