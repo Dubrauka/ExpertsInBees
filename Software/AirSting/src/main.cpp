@@ -13,6 +13,7 @@
 #include <stdio.h>
 //#include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 
 //Loadcell
@@ -50,6 +51,8 @@ static int16_t error;
 
 //ESP32Time rtc;
 ESP32Time rtc(3600);  // offset in seconds GMT+1
+bool syncTimeWithNTP(void);
+uint8_t old_day;
 
 void PrintUint64(uint64_t& value) {
     Serial.print("0x");
@@ -164,8 +167,10 @@ http.end();
 
 void setup(void){
   Serial.begin(115200);
-  rtc.setTime(10, 15, 20, 9, 12, 2026);
+  //rtc.setTime(10, 15, 20, 9, 12, 2026);
   connectWiFi();
+  syncTimeWithNTP();
+  old_day = rtc.getDay();
   if (POST_URL[0] == '\0') {
     Serial.println("POST_URL is empty; telemetry upload is disabled.");
   }
@@ -293,7 +298,10 @@ void loop(void){
   if (WiFi.status() != WL_CONNECTED) {
     connectWiFi();
   }
-
+  if(rtc.getDay()!=old_day){//sync time with NTP server once a day
+    syncTimeWithNTP();
+    old_day = rtc.getDay();
+  }
   float airSpeeds[3] = {0.0f, 0.0f, 0.0f};
   
   for(uint8_t i=0;i<3;i++){
@@ -383,6 +391,65 @@ error = SCD41.getDataReadyStatus(dataReady);
     Serial.println(relativeHumidity);
     postReadings(airSpeeds,acceleration, weightA128, co2Concentration,
                  temperature, relativeHumidity);
-  delay(300);
+    
+    delay(900000); // 15 minutes unitl we collect new data and send it to the server
+
+}
+
+bool syncTimeWithNTP() {
+  if (WiFi.status() != WL_CONNECTED) {
+    connectWiFi();
+  }
+
+  configTime(0, 0, "pool.ntp.org", "time.cloudflare.com");
+  //Serial.println("Synchronizing time with NTP server...");
+  delay(2000); // Wait for time to be set
+
+  struct tm timeinfo;
+  if (!getLocalTime(&timeinfo)) {
+    return false;// Return false if time synchronization failed
+  }
+
+  rtc.setTime(timeinfo.tm_sec, timeinfo.tm_min, timeinfo.tm_hour,
+              timeinfo.tm_mday, timeinfo.tm_mon+1, timeinfo.tm_year+1900);
+  
+  Serial.printf("TIME: %d,%d,%d,%d,%d,%d\n", timeinfo.tm_sec, timeinfo.tm_min, timeinfo.tm_hour,
+              timeinfo.tm_mday, timeinfo.tm_mon+1, timeinfo.tm_year+1900);
+  //Serial.println("Time synchronized with NTP server.");
+  return true;
+}
+
+bool receiveTimeOverSerial(){
+
+    if (!Serial.available()) {
+        return false;
+    }
+
+    String data = Serial.readStringUntil('\n');
+
+    int year, month, day;
+    int hour, minute, second;
+
+    if (sscanf(data.c_str(),
+        "TIME: %d,%d,%d,%d,%d,%d",
+        &year, &month, &day,
+        &hour, &minute, &second) != 6) {
+
+        return false;
+    }
+
+    // Set RTC
+    rtc.setTime(
+        second,
+        minute,
+        hour,
+        day,
+        month,
+        year
+    );
+
+    //Serial.println("RTC synchronized!");
+
+    return true;
 }
 
