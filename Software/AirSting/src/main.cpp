@@ -24,8 +24,8 @@
 const char *WIFI_SSID = "admin";
 const char *WIFI_PASSWORD = "admin123";
 
-const char *POST_URL = "https://varroatrap.onrender.com/api/packets";//dont leave them empty
-const char *BEARER_TOKEN = "tCrM78e_vd4HYXxukWnQfJTiGZLxxdN7287LnJwEJGc";//I tried hiding them but didnt work stuff like getenv does not work
+const char *POST_URL = "";//dont leave them empty
+const char *BEARER_TOKEN = "";//I tried hiding them but didnt work stuff like getenv does not work
 // Define the pins for the HX711 communication
 const uint8_t DATA_PIN = 34;  
 const uint8_t CLOCK_PIN = 25;

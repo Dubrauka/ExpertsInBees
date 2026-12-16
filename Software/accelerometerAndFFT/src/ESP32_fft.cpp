@@ -34,10 +34,15 @@
  *
  * If no input or output buffers are provided, they will be allocated.
  */
+
+// added size_in and size_out, removed size
+// added _size_in and _size_out, removed _size
+
 ESP_fft::ESP_fft(int size_in, int size_out, int samplefreq,fft_type_t type, fft_direction_t direction, float input[], float output[]) :
   _size_in(size_in), _size_out(size_out), _samplefreq(samplefreq), _type(type),_direction(direction),_input(input),_output(output)  {
 
   // Check if the size is a power of two
+  // changed to size_in
   if ((size_in & (size_in-1)) != 0)  // tests if size is a power of two
     return ;
 
@@ -46,12 +51,13 @@ ESP_fft::ESP_fft(int size_in, int size_out, int samplefreq,fft_type_t type, fft_
   // start configuration
   _flags = 0;
 
-  // Allocate and precompute twiddle factors
-  _twiddle_factors = (float *)malloc((2 * _size_in) * sizeof(float));
+  // Allocate and precompute twiddle factors - should be 2 for each output frequency
+  _twiddle_factors = (float *)malloc((2 * _size_out) * sizeof(float));
 
   // Allocate input buffer
   if (_input == NULL) {
     if (_type == FFT_REAL)
+    // allocate memory for array of size_in
       _input = (float *)malloc(_size_in * sizeof(float));
     else if (_type == FFT_COMPLEX)
       _input = (float *)malloc(2 * _size_in * sizeof(float));
@@ -61,13 +67,14 @@ ESP_fft::ESP_fft(int size_in, int size_out, int samplefreq,fft_type_t type, fft_
   // Allocate output buffer
   if (_output == NULL)  {
     if (_type == FFT_REAL) 
+      // allocate memory for array of size_out -> this is where we save some memory
       _output = (float *)malloc(_size_out * sizeof(float));
     else if (_type == FFT_COMPLEX)
       _output = (float *)malloc(2 * _size_out * sizeof(float));
     _flags |= FFT_OWN_OUTPUT_MEM;
   }
 
-//   If malloc failed a constructing an instace there is something seriously wrong.
+//   If malloc failed a constructing an instance there is something seriously wrong.
 //   Hence: abort(), pointless to continue
 //
   if (_input == NULL || _output == NULL || _twiddle_factors == NULL) abort();
@@ -75,7 +82,7 @@ ESP_fft::ESP_fft(int size_in, int size_out, int samplefreq,fft_type_t type, fft_
   // init twiddle
   float two_pi_by_n = TWO_PI / _size_in;
 
-  for (int k = 0, m = 0 ; k < _size_in ; k++, m+=2)
+  for (int k = 0, m = 0 ; k < _size_out ; k++, m+=2)
   {
     _twiddle_factors[m] = cosf(two_pi_by_n * k);    // real
     _twiddle_factors[m+1] = sinf(two_pi_by_n * k);  // imag
@@ -185,7 +192,7 @@ void ESP_fft::fft()
    */
 
 #if USE_SPLIT_RADIX
-  split_radix_fft(_input, _output, _size_out, 2, 2);
+  split_radix_fft(_input, _output, _size_in, 2, 2);
 #else
   fft_primitive(_input, _output, _size, 2, 2);
 #endif
@@ -216,7 +223,7 @@ void ESP_fft::rfft()
 
   float *x = _input;
   float *y = _output;
-  int n = _size_out;
+  int n = _size_in;
   
 // This code uses the two-for-the-price-of-one strategy
 #if USE_SPLIT_RADIX
